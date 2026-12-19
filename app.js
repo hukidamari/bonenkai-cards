@@ -10,18 +10,37 @@ let topics = [];
 let activeCard;
 
 function layout() {
-  const columns = innerWidth < 600 ? 2 : innerWidth < 1000 ? 3 : 4;
-  const rows = Math.ceil(topics.length / columns);
-  const rowHeight = innerWidth < 600 ? 235 : 310;
-  const height = Math.max(innerHeight, rows * rowHeight + 90);
+  const width = document.documentElement.clientWidth;
+  const cards = [...board.children];
+  if (!cards.length || board.hidden) return;
+  const cardWidth = cards[0].offsetWidth;
+  const cardHeight = Math.max(...cards.map(card => card.offsetHeight));
+  const height = Math.max(innerHeight, topics.length * cardWidth * (cardHeight + 40) / (width * .56));
   board.style.height = `${height}px`;
-  [...board.children].forEach((card, i) => {
-    const row = Math.floor(i / columns);
-    const count = Math.min(columns, topics.length - row * columns);
-    const col = i % columns;
-    const jitter = Math.sin(i * 12.3) * 2.1;
-    card.style.setProperty('--x', `${(col + .5) / count * 100 + jitter}%`);
-    card.style.setProperty('--y', `${(row + .5) / rows * (height - 70) + 35 + Math.cos(i * 7) * 18}px`);
+  let seed = 7823;
+  const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const placed = [];
+  const marginX = cardWidth * .57 + 8;
+  const marginY = cardHeight * .6 + 18;
+  cards.forEach(card => {
+    let best;
+    let lowest = Infinity;
+    for (let attempt = 0; attempt < 220; attempt++) {
+      const point = {
+        x: marginX + random() * Math.max(0, width - marginX * 2),
+        y: marginY + random() * Math.max(0, height - marginY * 2 - 35)
+      };
+      const overlap = placed.reduce((sum, other) => {
+        const dx = Math.max(0, cardWidth * 1.12 - Math.abs(point.x - other.x));
+        const dy = Math.max(0, cardHeight * 1.2 - Math.abs(point.y - other.y));
+        return sum + dx * dy;
+      }, 0);
+      if (overlap < lowest) { best = point; lowest = overlap; }
+      if (!overlap) break;
+    }
+    placed.push(best);
+    card.style.setProperty('--x', `${best.x}px`);
+    card.style.setProperty('--y', `${best.y}px`);
   });
 }
 
@@ -53,7 +72,7 @@ function render(values) {
     card.className = 'card';
     card.textContent = topic;
     card.style.setProperty('--paper', palette[i % palette.length]);
-    card.style.setProperty('--angle', `${Math.sin(i * 4.7 + 2) * 8}deg`);
+    card.style.setProperty('--angle', `${Math.sin(i * 4.7 + 2) * 13}deg`);
     card.style.setProperty('--delay', `${Math.min(i * 65, 800)}ms`);
     card.addEventListener('click', () => showCard(card));
     board.append(card);
@@ -93,5 +112,6 @@ dialog.addEventListener('click', event => { if (event.target === dialog) {
 }});
 dialog.addEventListener('close', () => activeCard?.focus({ preventScroll: true }));
 addEventListener('resize', layout);
+document.fonts.ready.then(layout);
 addEventListener('popstate', readURL);
 readURL();
