@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f1ede5">
+<title>お題カード</title>
+<link rel="stylesheet" href="style.css">
+<body>
+  <main id="board" aria-label="お題カード"></main>
+  <form id="input" hidden>
+    <textarea id="topics" aria-label="お題（1行に1つ）" placeholder="お題を1行に1つ" required></textarea>
+    <button class="start" aria-label="カードを表示">↗</button>
+  </form>
+  <button id="edit" class="icon" aria-label="お題を編集" hidden>＋</button>
+  <dialog id="focus">
+    <button id="close" class="icon" aria-label="閉じる">×</button>
+    <p id="selected"></p>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
